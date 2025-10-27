@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>TV Antena 10</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!-- Clappr -->
+<script src="https://cdn.jsdelivr.net/npm/clappr@latest/dist/clappr.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/clappr/clappr-level-selector-plugin@latest/dist/level-selector.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/clappr-chromecast-plugin@latest/dist/clappr-chromecast-plugin.min.js"></script>
+<style>
+  html, body {
+    margin: 0; padding: 0; background: black; height: 100vh; display: flex; justify-content: center; align-items: center;
+  }
+  #player {
+    width: 640px;
+    height: 360px;
+  }
+  /* Rotação fullscreen */
+  .fullscreen-rotated {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    background: black !important;
+    z-index: 9999 !important;
+    transform-origin: center center !important;
+  }
+</style>
+</head>
+<body>
+  <div id="player"></div>
+  <script>
+    const player = new Clappr.Player({
+      source: "https://video01.logicahost.com.br/a10maisadap/smil:transcoder.smil/playlist.m3u8",
+      parentId: "#player",
+      width: "100%",
+      height: "100%",
+      autoPlay: false,
+      mute: false,
+      plugins: [LevelSelector, ChromecastPlugin],
+      levelSelectorConfig: {
+        title: "Qualidade",
+        labels: {
+          4: "Full HD ",
+          3: "FHD ",
+          2: "HD ",
+          1: "MQ ",
+          0: "LQ "
+        },
+        labelCallback: function(level, label) {
+          return label + level.level.height + "p";
+        }
+      },
+      chromecast: {
+        appId: "9DFB77C0",
+        media: {
+          title: "TV Antena 10",
+          subtitle: "A maior rede de TV do Piauí"
+        }
+      },
+      hlsjsConfig: {
+        startLevel: 0
+      }
+    });
+
+    function isMobileDevice() {
+      return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    }
+
+    function onFullscreenChange() {
+      const fsElem = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+      if (fsElem && isMobileDevice()) {
+        if (fsElem.classList.contains('clappr-player')) {
+          fsElem.classList.add('fullscreen-rotated');
+          const screenW = window.screen.width;
+          const screenH = window.screen.height;
+          fsElem.style.width = screenH + 'px';
+          fsElem.style.height = screenW + 'px';
+          fsElem.style.transform = 'translate(-50%, -50%) rotate(90deg)';
+          fsElem.style.top = '50%';
+          fsElem.style.left = '50%';
+        }
+      } else {
+        const rotated = document.querySelector('.fullscreen-rotated');
+        if (rotated) {
+          rotated.classList.remove('fullscreen-rotated');
+          rotated.style.width = '';
+          rotated.style.height = '';
+          rotated.style.transform = '';
+          rotated.style.top = '';
+          rotated.style.left = '';
+        }
+      }
+    }
+
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+    document.addEventListener('mozfullscreenchange', onFullscreenChange);
+    document.addEventListener('MSFullscreenChange', onFullscreenChange);
+  </script>
+</body>
+</html>
